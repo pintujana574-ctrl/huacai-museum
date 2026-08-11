@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华彩民族文化馆</title>
+    <style>
+        :root {
+            --primary-color: #922b2b;
+            --secondary-color: #cd9a5b;
+            --bg-color: #f7f4ed;
+            --text-main: #2c2c2c;
+            --text-light: #5c5c5c;
+            --border-color: #e3d9c6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'STZhongsong', 'SimSun', 'Microsoft YaHei', serif;
+            background-color: var(--bg-color);
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M50 0 L100 50 L50 100 L0 50 Z" fill="none" stroke="%23e8e1d5" stroke-width="0.5"/></svg>');
+            color: var(--text-main);
+        }
+
+        /* 顶部横幅使用本地图片 */
+        header {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url('./image/header_bg.jpg') no-repeat center center;
+            background-size: cover;
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+            border-bottom: 5px solid var(--primary-color);
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            letter-spacing: 8px;
+            margin: 0 0 15px 0;
+            font-weight: normal;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            font-size: 1.2em;
+            letter-spacing: 3px;
+            color: var(--secondary-color);
+        }
+
+        .gallery-container {
+            max-width: 1200px;
+            margin: -50px auto 50px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card {
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 15px 40px rgba(146, 43, 43, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .card .img-wrapper {
+            width: 100%;
+            height: 250px;
+            padding: 10px 10px 0 10px;
+            box-sizing: border-box;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background-color: #eaeaea; /* 图片未加载前显示灰色占位 */
+        }
+
+        .shape-arch { border-radius: 160px 160px 15px 15px; }
+        .shape-arch img { border-radius: 150px 150px 10px 10px; }
+        .shape-leaf { border-radius: 100px 15px 100px 15px; }
+        .shape-leaf img { border-radius: 90px 10px 90px 10px; }
+        .shape-vase { border-radius: 15px 15px 150px 150px; }
+        .shape-vase img { border-radius: 10px 10px 140px 140px; }
+        .shape-hexagon { border-radius: 15px; clip-path: polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%); }
+        .shape-hexagon img { border-radius: 10px; clip-path: polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%); }
+
+        .card-content {
+            padding: 25px 20px;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .card-title {
+            font-size: 1.6em;
+            color: var(--primary-color);
+            margin: 0 0 15px 0;
+            position: relative;
+            display: inline-block;
+        }
+
+        .card-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 2px;
+            background: var(--secondary-color);
+            margin: 8px auto 0;
+        }
+
+        .card-desc {
+            font-size: 0.95em;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            width: 90%;
+            max-width: 950px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            border: 1px solid var(--secondary-color);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            font-size: 36px;
+            color: white;
+            cursor: pointer;
+            z-index: 1010;
+            transition: transform 0.3s;
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            line-height: 50px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+            background: var(--primary-color);
+        }
+
+        .modal-header {
+            position: relative;
+        }
+
+        .modal-header img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-bottom: 4px solid var(--primary-color);
+            background-color: #eaeaea;
+        }
+
+        .modal-title-overlay {
+            position: absolute;
+            bottom: -30px;
+            left: 50px;
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            font-size: 2.2em;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-radius: 4px;
+        }
+
+        .modal-body {
+            padding: 60px 50px 40px;
+        }
+
+        .modal-long-desc {
+            font-size: 1.1em;
+            line-height: 2;
+            color: var(--text-main);
+            margin-bottom: 50px;
+            padding: 25px;
+            background: #fff;
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            text-indent: 2em;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 1.8em;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+        .section-title::before, .section-title::after {
+            content: ' ✦ ';
+            color: var(--secondary-color);
+            font-size: 0.6em;
+            vertical-align: middle;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .item {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+            align-items: center;
+        }
+
+        .item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border-color: var(--secondary-color);
+        }
+
+        .item-img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 25px;
+            flex-shrink: 0;
+            border: 2px solid var(--bg-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background-color: #eaeaea;
+        }
+
+        .item-text {
+            flex-grow: 1;
+        }
+
+        .item h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.4em;
+            color: var(--primary-color);
+        }
+
+        .item p {
+            margin: 0;
+            color: var(--text-light);
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        .guide-robot {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(146, 43, 43, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: transform 0.2s;
+            z-index: 900;
+        }
+
+        .guide-robot:hover {
+            transform: scale(1.05);
+            background: #a83232;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>华彩民族文化馆</h1>
+        <p>华彩车章 · 文化领航</p>
+    </header>
+
+    <div class="gallery-container">
+        <!-- 注意：这里的图片路径已经全部修改为相对本地路径 ./image/... -->
+        
+        <!-- 1. 文房雅韵厅 (圆拱门) -->
+        <div class="card shape-arch" onclick="openModal('hall1')">
+            <div class="img-wrapper">
+                <img src="./image/hall1_card.jpg" alt="文房雅韵厅">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">文房雅韵厅</h2>
+                <p class="card-desc">笔墨纸砚，书写中华千古风华。汇聚历代文人雅器，展现传统书写的艺术魅力。</p>
+            </div>
+        </div>
+
+        <!-- 2. 雪域文华厅 (海棠叶) -->
+        <div class="card shape-leaf" onclick="openModal('hall2')">
+            <div class="img-wrapper">
+                <img src="./image/hall2_card.jpg" alt="雪域文华厅">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">雪域文华厅</h2>
+                <p class="card-desc">雪域高原的信仰之光。领略藏传佛教的深邃哲思与匠人虔诚的极致美学。</p>
+            </div>
+        </div>
+
+        <!-- 3. 古科匠心厅 (倒月门) -->
+        <div class="card shape-vase" onclick="openModal('hall3')">
+            <div class="img-wrapper">
+                <img src="./image/hall3_card.jpg" alt="古科匠心厅">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">古科匠心厅</h2>
+                <p class="card-desc">古代科技的璀璨明珠。展示中华先民在天文、地理、机械等领域的非凡探索。</p>
+            </div>
+        </div>
+
+        <!-- 4. 苗岭舞韵厅 (折角窗) -->
+        <div class="card shape-hexagon" onclick="openModal('hall4')">
+            <div class="img-wrapper">
+                <img src="./image/hall4_card.jpg" alt="苗岭舞韵厅">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">苗岭舞韵厅</h2>
+                <p class="card-desc">银饰清脆，芦笙悠扬。感受苗家儿女的热情奔放与古老铜鼓的民族史诗。</p>
+            </div>
+        </div>
+
+        <!-- 5. 梨园国粹厅 (圆拱门) -->
+        <div class="card shape-arch" onclick="openModal('hall5')">
+            <div class="img-wrapper">
+                <img src="./image/hall5_card.jpg" alt="梨园国粹厅">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">梨园国粹厅</h2>
+                <p class="card-desc">丝竹管弦，水袖丹衣。生旦净末丑，演绎千古悲欢离合的东方戏剧魅力。</p>
+            </div>
+        </div>
+
+        <!-- 6. 马背雄风厅 (海棠叶) -->
+        <div class="card shape-leaf" onclick="openModal('hall6')">
+            <div class="img-wrapper">
+                <img src="./image/hall6_card.jpg" alt="马背雄风厅">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">马背雄风厅</h2>
+                <p class="card-desc">弯弓射大雕，重温骁勇与豪迈。展示传统马术与骑射，感受游牧民族力量之美。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗容器 -->
+    <div class="modal" id="detailsModal">
+        <div class="close-btn" onclick="closeModal()">✕</div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <img id="modalImg" src="" alt="">
+                <div class="modal-title-overlay" id="modalTitle">标题</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-long-desc" id="modalLongDesc"></div>
+                <h3 class="section-title">重点展品与体验项目</h3>
+                <div class="item-list" id="modalItems"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 智能导览悬浮按钮 -->
+    <div class="guide-robot" onclick="alert('导览小车小海已收到指令，正在通过 MQTT 协议与云端豆包大模型建立连接...')">
+        🎙️ 召唤"小海"导览
+    </div>
+
+    <script>
+        // JavaScript 内部的数据也全部修改为本地 ./image/ 路径
+        const hallData = {
+            'hall1': {
+                title: '文房雅韵厅',
+                img: './image/hall1_modal.jpg',
+                longDesc: '“笔砚精良，人生一乐。”文房四宝不仅仅是书写工具，更是中国古代文人修身养性、寄托情怀的精神载体。本展厅系统梳理了从汉代至明清的文房器具演变史，带您跨越千年时光，重回那个研墨挥毫、书香致远的古典时代，感受古代士大夫的审美意趣与生活哲学。',
+                items: [
+                    { name: '古法四大名砚', img: './image/hall1_item1.jpg', detail: '精选端砚、歙砚、洮河砚及澄泥砚。石质细腻，发墨如油，砚台上的高浮雕刻巧夺天工，极具收藏价值。' },
+                    { name: '湖州毛笔工艺', img: './image/hall1_item2.jpg', detail: '“千万毛中拣一毫”。展示传统湖笔的72道纯手工制作工序。笔锋尖锐圆润，是书写狂草的利器。' },
+                    { name: '泾县宣纸捞制', img: './image/hall1_item3.jpg', detail: '纸寿千年，墨韵万变。现场展示青檀树皮经过百道工序化作洁白宣纸的非遗捞纸技艺。' },
+                    { name: '徽州古墨艺术', img: './image/hall1_item4.jpg', detail: '落纸如漆，万载存真。展出明清两代的御用贡墨，其表面描金刻画，散发着淡淡的松烟与麝香气息。' },
+                    { name: '玉石镇纸与水丞', img: './image/hall1_item5.jpg', detail: '展示多款采用青铜、白玉、紫檀木制成的镇纸与滴水器，瑞兽雕刻寓意吉祥，是书桌上的微观风景。' },
+                    { name: '金石篆刻印章', img: './image/hall1_item6.jpg', detail: '方寸之间，气象万千。陈列寿山石、青田石印章，游客可体验拓印和刻字，留下专属文化印记。' }
+                ]
+            },
+            'hall2': {
+                title: '雪域文华厅',
+                img: './image/hall2_modal.jpg',
+                longDesc: '在离天空最近的地方，孕育了最为虔诚的信仰。藏族文化以其独特的地理环境和深厚的宗教底蕴，形成了别具一格的艺术风貌。本厅集中展示了唐卡的绘制工艺、佛像的铸造美学以及藏族同胞的精美法器，邀请您共同感受高原民族的精神世界与纯洁力量。',
+                items: [
+                    { name: '矿彩唐卡艺术', img: './image/hall2_item1.jpg', detail: '展出采用绿松石、玛瑙、金箔等纯天然矿物颜料绘制的卷轴画，历经百年依然色彩明艳，庄严神圣。' },
+                    { name: '明清铜鎏金佛像', img: './image/hall2_item2.jpg', detail: '展出数尊精细的失蜡法铸造佛像，面容慈悲，体态优美，代表了古代西藏极高的金属冶炼水平。' },
+                    { name: '藏传佛教法器', img: './image/hall2_item3.jpg', detail: '陈列转经筒、金刚杵、法螺等重要法器，揭示雪域高原深奥的修行哲学与生命密码。' },
+                    { name: '玛尼石刻经文', img: './image/hall2_item4.jpg', detail: '高原上随处可见的信仰基石。展示六字真言的石刻技法，感受藏民在石头上倾注的虔诚祈愿。' },
+                    { name: '酥油茶具与藏香', img: './image/hall2_item5.jpg', detail: '展示精美的镶银木碗和打茶筒，配合现场袅袅升起的柏木藏香，全方位还原藏家生活气息。' }
+                ]
+            },
+            'hall3': {
+                title: '古科匠心厅',
+                img: './image/hall3_modal.jpg',
+                longDesc: '中华民族在几千年的历史长河中，创造了无数领先世界的科技成就。这里不仅仅是对古代器物的陈列，更是对中国古人“天人合一”科学观的致敬。本厅涵盖了天文历法、农具机械、水利工程等古人探索自然、利用自然的伟大智慧结晶，展现了不朽的工匠精神。',
+                items: [
+                    { name: '候风地动仪模型', img: './image/hall3_item1.jpg', detail: '1:1复原东汉张衡发明的测震仪器。内部精妙的“都柱”设计与八龙八蟾联动，演示感知地震方位的原理。' },
+                    { name: '水运仪象台', img: './image/hall3_item2.jpg', detail: '宋代苏颂主持建造的“古代天文钟”，集观测天象、演示天象和计时于一体，搭载了先进的擒纵机构。' },
+                    { name: '指南车与记里鼓车', img: './image/hall3_item3.jpg', detail: '通过复杂的差速齿轮组实现自动定向与里程计算，展现了古代机械工程学的高超造诣。' },
+                    { name: '浑天仪与简仪', img: './image/hall3_item4.jpg', detail: '古代观天重器。游客可了解古人如何测算二十四节气，体会传统农耕文明中的星空观测学。' },
+                    { name: '榫卯木作解密', img: './image/hall3_item5.jpg', detail: '不用一钉一铁，仅靠木材凹凸结合便能屹立千年。游客可亲手拼接鲁班锁，体验传统力学的奥秘。' },
+                    { name: '古代农具模型', img: './image/hall3_item6.jpg', detail: '展示曲辕犁、翻车（龙骨水车）等极大提高生产力的农业器械，致敬先民的生存智慧。' }
+                ]
+            },
+            'hall4': {
+                title: '苗岭舞韵厅',
+                img: './image/hall4_modal.jpg',
+                longDesc: '“无舞不欢，无歌不乐。”苗族是一个将民族历史穿在身上、唱在歌里、跳在舞中的古老民族。本展厅以“舞”和“乐”为核心，结合珍贵的银饰、刺绣服饰与传统乐器，通过多媒体声光电技术，生动还原苗寨逢年过节时千人齐舞、万物欢腾的盛大场景。',
+                items: [
+                    { name: '苗族锦鸡舞影像', img: './image/hall4_item1.jpg', detail: '沉浸式大屏播放动作粗犷有力的舞蹈。舞者身上的银饰随舞步发出清脆悦耳的打击声，极具感染力。' },
+                    { name: '芦笙制作与吹奏', img: './image/hall4_item2.jpg', detail: '展示大小不一的竹木芦笙。男吹芦笙女伴舞，这是苗族祭祀祖先、庆祝丰收时最重要的舞蹈形式。' },
+                    { name: '传世青铜鼓展', img: './image/hall4_item3.jpg', detail: '图腾纹样神秘复杂。震撼的鼓声在古代用于传递军情，如今则是与自然神灵沟通的法器。' },
+                    { name: '苗族盛装银饰', img: './image/hall4_item4.jpg', detail: '“无银无花，不成姑娘”。展示重达数斤的银冠、银项圈的锻打錾刻工艺，每一件都是穿在身上的史书。' },
+                    { name: '非遗苗绣与蜡染', img: './image/hall4_item5.jpg', detail: '展示以针代笔、以线代色的刺绣，以及古老的蓝靛防染工艺，纹样中藏着苗族迁徙的史诗。' }
+                ]
+            },
+            'hall5': {
+                title: '梨园国粹厅',
+                img: './image/hall5_modal.jpg',
+                longDesc: '“台上一分钟，台下十年功。”中国戏曲是世界三大古老戏剧文化之一，融合了文学、音乐、舞蹈、武术、美术等多种艺术形式。本厅深度剖析京剧、昆曲等代表性剧种，从行当分类到表演程式，全方位解密东方戏剧“虚拟写意”的独特审美魅力。',
+                items: [
+                    { name: '行当服饰与蟒袍', img: './image/hall5_item1.jpg', detail: '展示生、旦、净、末、丑各行当的精致蟒袍与靠旗（铠甲），华丽夺目，体现了古代衣冠之美。' },
+                    { name: '点翠头面艺术', img: './image/hall5_item2.jpg', detail: '极其珍贵的旦角传统头饰，采用翠鸟羽毛结合金银镶嵌工艺制作，在灯光下折射出幽幽蓝光。' },
+                    { name: '脸谱色彩密码', img: './image/hall5_item3.jpg', detail: '“红忠紫孝，黑正粉老”。详细拆解各式脸谱的夸张线条与色彩，教你一眼看穿剧中人物的性格命运。' },
+                    { name: '戏曲文武场乐器', img: './image/hall5_item4.jpg', detail: '陈列京胡、板鼓、大锣等伴奏乐器。游客可试听不同乐器如何烘托舞台气氛与人物心理。' },
+                    { name: '全息戏台演绎', img: './image/hall5_item5.jpg', detail: '利用3D全息投影技术，再现《贵妃醉酒》、《牡丹亭》等经典折子戏选段，近距离感受名家风采。' }
+                ]
+            },
+            'hall6': {
+                title: '马背雄风厅',
+                img: './image/hall6_modal.jpg',
+                longDesc: '在风吹草低见牛羊的北方草原，游牧民族策马奔腾，孕育了极具张力、野性和坚韧不拔的马背文化。本展厅通过历代马具、弓箭及古代骑兵装备的实物展示，重现那段金戈铁马、气吞万里的壮阔历史，带您体会人与自然相搏相生的大无畏精神。',
+                items: [
+                    { name: '马具与鞍镫演变', img: './image/hall6_item1.jpg', detail: '从早期的无镫裸骑，到高桥马鞍与双马镫的发明，这些装备极大改变了古代战争的形态，体现了驾驭智慧。' },
+                    { name: '反曲弓与骨镞展示', img: './image/hall6_item2.jpg', detail: '复原古代游牧民族使用的强力反曲筋角复合弓，以及各型骨镞、铁镞箭头，重现“挽弓当挽强”的非凡武艺。' },
+                    { name: '游牧毡帐复原', img: './image/hall6_item3.jpg', detail: '1:1还原蒙古包内部结构，展示草原人民随水草而居的生活方式以及极具特色的毛毡工艺品。' },
+                    { name: '草原乐器马头琴', img: './image/hall6_item4.jpg', detail: '聆听苍凉悠远的琴声与呼麦，感受乐器雕刻工艺中蕴含的游牧民族对马匹的深厚感情。' },
+                    { name: '传统骑射互动VR', img: './image/hall6_item5.jpg', detail: '戴上VR眼镜，握住仿真弓箭，体验在颠簸的马背上张弓搭箭、命中靶心的快感，感受风驰电掣的速度与激情。' }
+                ]
+            }
+        };
+
+        // 打开弹窗并填充数据
+        function openModal(hallId) {
+            const data = hallData[hallId];
+            
+            document.getElementById('modalImg').src = data.img;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalLongDesc').innerHTML = `<strong>【展厅导览】</strong><br>` + data.longDesc;
+            
+            const itemsContainer = document.getElementById('modalItems');
+            itemsContainer.innerHTML = ''; 
+            
+            data.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <img class="item-img" src="${item.img}" alt="${item.name}">
+                    <div class="item-text">
+                        <h3>${item.name}</h3>
+                        <p>${item.detail}</p>
+                    </div>
+                `;
+                itemsContainer.appendChild(div);
+            });
+
+            const modal = document.getElementById('detailsModal');
+            modal.classList.add('active');
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+
+        // 点击弹窗外部也可关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailsModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
